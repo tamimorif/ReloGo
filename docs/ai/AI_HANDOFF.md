@@ -258,7 +258,7 @@ involvement.
 
 ### Migrations and types
 
-- `supabase/migrations/001_*.sql` through `031_*.sql` are the ordered repository
+- `supabase/migrations/001_*.sql` through `032_*.sql` are the ordered repository
   schema source of truth. Production is at 001–031; preview remains paused at
   its last verified 001–026. Never rewrite a deployed migration or infer hosted
   state from Git alone; verify with the linked migration ledger.
@@ -303,6 +303,10 @@ involvement.
   a completed review and no overdue-review state exists. The migration also
   blocks the persistence RPC from writing manual rows. It is applied to
   production; a coordinated live worker rerun still needs verification.
+- Migration 032 moves six bot-blocked sources (Nunavut licence, health card,
+  vehicle and school; Yukon health card and school) from automatic to MANUAL
+  monitoring under ReloGo operations every 30 days, leaving four of 027's nine
+  automatic targets. It is in the repository but not yet applied to production.
 - Migration 028 retires email-based admin bootstrap without changing existing
   memberships or the public typed API. Confirmation alone is insufficient when
   Auth auto-confirms signup. Never edit deployed 017 to make this change.
