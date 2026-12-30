@@ -446,12 +446,13 @@ CREATE TEMP TABLE expected_worker_source_monitoring (
     PRIMARY KEY (task_key, destination, official_url)
 ) ON COMMIT DROP;
 
+-- Current state after 027 and 032: 032 moved the bot-blocked Nunavut and Yukon
+-- sources from automated monitoring to manual review.
 INSERT INTO expected_worker_source_monitoring VALUES
     (
         'EXCHANGE_DRIVERS_LICENCE', 'NU',
         'https://www.gov.nu.ca/en/service-nunavut/apply-drivers-licence',
-        'https://www.gov.nu.ca/sites/default/files/documents/2022-12/driversmanual_eng.pdf',
-        'AUTOMATED', NULL, NULL
+        NULL, 'MANUAL', 'ReloGo operations', 30
     ),
     (
         'EXCHANGE_DRIVERS_LICENCE', 'PE',
@@ -467,8 +468,7 @@ INSERT INTO expected_worker_source_monitoring VALUES
     (
         'UPDATE_HEALTH_CARD', 'NU',
         'https://www.gov.nu.ca/en/health/applying-health-care',
-        'https://www.gov.nu.ca/sites/default/files/forms/2022-02/new_to_nunavut_health_care_coverage%20_appli_eng.pdf',
-        'AUTOMATED', NULL, NULL
+        NULL, 'MANUAL', 'ReloGo operations', 30
     ),
     (
         'UPDATE_HEALTH_CARD', 'PE',
@@ -483,10 +483,14 @@ INSERT INTO expected_worker_source_monitoring VALUES
         'AUTOMATED', NULL, NULL
     ),
     (
+        'UPDATE_HEALTH_CARD', 'YT',
+        'https://yukon.ca/en/health-and-wellness/care-services/apply-health-care-card',
+        NULL, 'MANUAL', 'ReloGo operations', 30
+    ),
+    (
         'REGISTER_VEHICLE', 'NU',
         'https://www.gov.nu.ca/en/service-nunavut/private-vehicle-registration-nunavut',
-        'https://www.gov.nu.ca/sites/default/files/documents/2022-12/driversmanual_eng.pdf',
-        'AUTOMATED', NULL, NULL
+        NULL, 'MANUAL', 'ReloGo operations', 30
     ),
     (
         'REGISTER_VEHICLE', 'YT',
@@ -496,8 +500,7 @@ INSERT INTO expected_worker_source_monitoring VALUES
     (
         'REGISTER_CHILDREN_SCHOOL', 'NU',
         'https://www.gov.nu.ca/en/education-and-schools/k-12-school-calendars-map-and-registration',
-        'https://www.gov.nu.ca/sites/default/files/publications/2024-12/Student_Registration_Guidelines_for_Kindergarten_to_Grade_12_2023.pdf',
-        'AUTOMATED', NULL, NULL
+        NULL, 'MANUAL', 'ReloGo operations', 30
     ),
     (
         'REGISTER_CHILDREN_SCHOOL', 'PE',
@@ -508,8 +511,7 @@ INSERT INTO expected_worker_source_monitoring VALUES
     (
         'REGISTER_CHILDREN_SCHOOL', 'YT',
         'https://yukon.ca/en/education-and-schools/plan-elementary-and-high-school/register-your-child-school',
-        'https://open.yukon.ca/information/d29fd0f4-dd63-4444-94ca-7a1476b76583/resource/49e90760-acb7-40c9-b4a0-4741296a72e0/download/edu-policy-enrolment-students-yukon-schools-2026.pdf',
-        'AUTOMATED', NULL, NULL
+        NULL, 'MANUAL', 'ReloGo operations', 30
     );
 
 CREATE TEMP VIEW actual_worker_source_monitoring AS
@@ -535,12 +537,12 @@ LEFT JOIN public.official_sources AS source
  AND source.official_url = expected.official_url;
 
 SELECT ok(
-    (SELECT count(*) = 11
-            AND count(source_id) = 11
+    (SELECT count(*) = 12
+            AND count(source_id) = 12
             AND count(*) FILTER (
-                WHERE actual_monitoring_mode = 'AUTOMATED') = 9
+                WHERE actual_monitoring_mode = 'AUTOMATED') = 4
             AND count(*) FILTER (
-                WHERE actual_monitoring_mode = 'MANUAL') = 2
+                WHERE actual_monitoring_mode = 'MANUAL') = 8
        FROM actual_worker_source_monitoring)
     AND (SELECT count(*) = 53
            FROM public.official_sources AS source
@@ -555,7 +557,7 @@ SELECT ok(
               'REGISTER_CHILDREN_SCHOOL',
               'UPDATE_CRA_ADDRESS'
           )),
-    '027: all 53 sources remain, with nine targets automated and two manual'
+    '027/032: all 53 sources remain, with four targets automated and eight manual'
 );
 
 SELECT ok(
@@ -566,7 +568,7 @@ SELECT ok(
         AND actual_manual_review_interval_days IS NOT DISTINCT FROM
             manual_review_interval_days
     ) FROM actual_worker_source_monitoring),
-    '027: every exact task/destination/source tuple has its reviewed configuration'
+    '027/032: every exact task/destination/source tuple has its reviewed configuration'
 );
 
 SELECT ok(
@@ -591,7 +593,7 @@ SELECT ok(
         AND last_content_hash IS NULL
         AND last_content_text IS NULL
     ) FROM actual_worker_source_monitoring),
-    '027: every switched source starts with a cleared baseline'
+    '027/032: every switched source starts with a cleared baseline'
 );
 
 SELECT throws_ok(
