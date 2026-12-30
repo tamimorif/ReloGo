@@ -6,7 +6,41 @@ import {
   Truck,
 } from "lucide-react";
 import WaitlistForm from "@/components/WaitlistForm";
+import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
+import { SITE_URL } from "@/lib/site";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "ReloGo",
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon.png`,
+      areaServed: { "@type": "Country", name: "Canada" },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "ReloGo",
+      inLanguage: "en-CA",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "ReloGo",
+      applicationCategory: "LifestyleApplication",
+      operatingSystem: "iOS, Android",
+      description:
+        "A personalized checklist for moving between Canadian provinces and territories, with suggested timing and official-source links.",
+      url: SITE_URL,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
 
 const steps = [
   {
@@ -32,6 +66,12 @@ const steps = [
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-hero-gradient">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Header */}
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <div className="flex items-center gap-2">
@@ -109,7 +149,15 @@ export default function HomePage() {
             <p className="mt-2 leading-relaxed text-slate-600">
               Sensitive details like your licence and health card numbers are
               stored only in your phone&apos;s secure storage - never on our
-              servers. Privacy isn&apos;t a feature, it&apos;s the foundation.
+              servers. Privacy isn&apos;t a feature, it&apos;s the foundation. Read the{" "}
+              <Link href="/privacy" className="font-medium text-brand-600 underline">
+                ReloGo privacy policy
+              </Link>{" "}
+              or visit{" "}
+              <Link href="/support" className="font-medium text-brand-600 underline">
+                ReloGo support
+              </Link>{" "}
+              for help.
             </p>
           </div>
         </div>
